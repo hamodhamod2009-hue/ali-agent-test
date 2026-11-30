@@ -76,8 +76,9 @@ app.post('/api/test-save', requireAgentKey, async (req, res) => {
   }
 
 });
-app.get('/api/data',requireAgentKey,async(req,res)=>{try{const r=await pool.query('SELECT data FROM agent_data WHERE id=$1',[1]);res.json({exists:r.rowCount>0,data:r.rows[0]?.data??null})}catch(e){res.status(500).json({error:'Database read failed'})}});
+app.get('/api/data',requireAgentKey,async(req,res)=>{try{const r=await pool.query('SELECT data,updated_at::text AS version FROM agent_data WHERE id=$1',[1]);res.json({exists:r.rowCount>0,data:r.rows[0]?.data??null,version:r.rows[0]?.version??null})}catch(e){res.status(500).json({error:'Database read failed'})}});
 app.post('/api/data',requireAgentKey,async(req,res)=>{try{const data=req.body;if(!data||typeof data!=='object'||Array.isArray(data)||!Object.keys(data).length)return res.status(400).json({error:'Invalid data'});const r=await pool.query('INSERT INTO agent_data (id,data) VALUES ($1,$2) ON CONFLICT (id) DO NOTHING RETURNING id',[1,JSON.stringify(data)]);if(!r.rowCount)return res.status(409).json({error:'Data already exists'});res.json({status:'ok'})}catch(e){res.status(500).json({error:'Database save failed'})}});
+app.put('/api/data',requireAgentKey,async(req,res)=>{try{const {data,version}=req.body||{};if(!data||typeof data!=='object'||Array.isArray(data)||!Object.keys(data).length||typeof version!=='string'||!version)return res.status(400).json({error:'Invalid data or version'});const r=await pool.query('UPDATE agent_data SET data=$1,updated_at=GREATEST(clock_timestamp(),updated_at+interval \'1 microsecond\') WHERE id=$2 AND updated_at::text=$3 RETURNING updated_at::text AS version',[JSON.stringify(data),1,version]);if(!r.rowCount)return res.status(409).json({error:'Version conflict'});res.json({status:'ok',version:r.rows[0].version})}catch(e){res.status(500).json({error:'Database update failed'})}});
 app.get('/api/test-read', requireAgentKey, async (req, res) => {
 
   try {
