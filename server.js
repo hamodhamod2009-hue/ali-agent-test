@@ -146,7 +146,7 @@ function accountingReport(data, scope={}) {
   const stock=Array.isArray(data.stock)?data.stock:null, brands=new Map();
   if (stock) for (const r of stock) {
     if (!r||!normal(r.brand)) continue;
-    const key=normal(r.brand);
+const key=String(r.brand).trim();
     if (!brands.has(key)) brands.set(key,{brand:String(r.brand),rows:[]});
     brands.get(key).rows.push(r);
   }
@@ -200,7 +200,7 @@ function accountingAnswer(question, report, scope) {
     if (!listed.length) return 'لا يوجد شركاء مسجلون.';
     return listed.map(p=>p.name+': نسبة الأرباح الحالية '+fmtAmount(p.percentage)+'%، رأس المال '+fmtAmount(p.capital)+'، أرباح معتمدة '+fmtAmount(p.approvedProfit)+'، دفعات '+fmtAmount(p.paid)+'، متبقي '+fmtAmount(p.remaining)).join('\n');
   }
-  const brandMatches=report.stockByBrand.filter(b=>q.includes(normal(b.brand)));
+const brandMatches=report.stockByBrand.filter(b=>String(question).includes(String(b.brand).trim()));
   const itemMatches=brandMatches.flatMap(b=>b.items.filter(i=>normal(i.item)&&q.includes(normal(i.item))).map(i=>({...i,brand:b.brand})));
   const supplierMatches=(report.suppliers||[]).filter(s=>normal(s.supplier)&&q.includes(normal(s.supplier)));
   const invoiceMatch=q.match(/(?:فاتورة|اوردر|order|invoice|#)\s*(?:رقم\s*)?#?\s*(\d+)/);
