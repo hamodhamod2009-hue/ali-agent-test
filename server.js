@@ -236,7 +236,7 @@ const brandMatches=report.stockByBrand.filter(b=>String(question).includes(Strin
   if ((stock||brandMatches.length&&!sales&&!profit&&!purchases&&!debt) && !shortage) {
     if (scope.from||scope.to) parts.push('المخزون المتاح يمثل الوضع الحالي فقط؛ لا يوجد سجل مخزون تاريخي.');
     if (itemMatches.length) for (const i of itemMatches) parts.push(i.brand+' / '+i.item+': '+fmtAmount(i.qty)+' حبة');
-else if (brandMatches.length) for (const b of brandMatches) parts.push('المخزون المتاح للبراند '+b.brand+': '+fmtAmount(b.qty)+' حبة (مع تمييز الأحرف الكبيرة والصغيرة).');
+else if (brandMatches.length) { if (/(?:من|آيتم|ايتم|item)\s+/i.test(question)) parts.push('لا يوجد آيتم مطابق للاسم المكتوب.'); else for (const b of brandMatches) parts.push('المخزون المتاح للبراند '+b.brand+': '+fmtAmount(b.qty)+' حبة (مع تمييز الأحرف الكبيرة والصغيرة).'); }
 else if (/(براند|brand)/i.test(question) && !/(جميع|كل|all)/i.test(question)) parts.push('لا يوجد براند مطابق للاسم المكتوب.'); else parts.push('إجمالي المخزون المتاح حالياً: '+fmtAmount(report.stockTotal)+' حبة.');
   }
   if (!parts.length) return null;
