@@ -138,7 +138,7 @@ function accountingReport(data, scope={}) {
   if (purchaseNet!==null) for (const p of purchases) {
     const key=normal(p.supplier);
     if (!supplierMap.has(key)) supplierMap.set(key,{supplier:String(p.supplier??'غير مسجل'),balance:0});
-    supplierMap.get(key).balance+=p.qty*p.cost-p.paid;
+const s=supplierMap.get(key);s.total=(s.total||0)+p.qty*p.cost;s.paid=(s.paid||0)+p.paid;s.balance+=p.qty*p.cost-p.paid;
   }
   const suppliers=purchaseNet!==null?[...supplierMap.values()]:null;
   const supplierDebt=suppliers===null?null:sumKnown(suppliers,r=>Math.max(0,r.balance));
@@ -202,7 +202,7 @@ function accountingAnswer(question, report, scope) {
   }
 const brandMatches=report.stockByBrand.filter(b=>String(question).includes(String(b.brand).trim()));
   const itemMatches=brandMatches.flatMap(b=>b.items.filter(i=>normal(i.item)&&q.includes(normal(i.item))).map(i=>({...i,brand:b.brand})));
-  const supplierMatches=(report.suppliers||[]).filter(s=>normal(s.supplier)&&q.includes(normal(s.supplier)));
+const supplierMatches=(report.suppliers||[]).filter(s=>normal(s.supplier)&&q.includes(normal(s.supplier))); if(suppliers&&(supplierMatches.length||/لكل|جميع|على حدة|اسماء|أسماء|كل تاجر/.test(q))) return report.suppliers===null?'بيانات التجار غير مكتملة.':(supplierMatches.length?supplierMatches:report.suppliers).map(s=>s.supplier+' | المشتريات: '+fmtAmount(s.total)+' | المدفوع: '+fmtAmount(s.paid)+' | المتبقي له: '+fmtAmount(Math.max(0,s.balance))+' | رصيد لنا: '+fmtAmount(Math.max(0,-s.balance))).join('\n')||'لا يوجد تجار مسجلون.';
   const invoiceMatch=q.match(/(?:فاتورة|اوردر|order|invoice|#)\s*(?:رقم\s*)?#?\s*(\d+)/);
   if (invoiceMatch && (sales||profit||/(فاتورة|invoice|order|اوردر)/.test(q))) {
     const row=(report.deliveredOrders||[]).find(r=>String(r.no)===invoiceMatch[1]);
