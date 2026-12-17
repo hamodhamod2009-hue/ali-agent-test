@@ -225,7 +225,7 @@ return 'الفاتورة '+row.no+': الكمية المسلمة '+fmtAmount(row
       }
     } else parts.push('إجمالي المبيعات المسجلة: '+fmtAmount(report.sales)+' (الكمية المسلّمة × سعر الوحدة، ويشمل التسليم الجزئي).');
   }
-  if (expenses||general) parts.push('إجمالي المصاريف: '+fmtAmount(report.expenseTotal));
+if (/(تكلف|كلف|cost)/i.test(q)||profit||general) parts.push('تكلفة البضاعة المباعة: '+(brandMatches.length?'غير محددة حسب البراند':report.cost==null?'غير محددة بسبب نقص البيانات':fmtAmount(report.cost))); if (expenses||general) parts.push('إجمالي المصاريف: '+fmtAmount(report.expenseTotal));
   if (purchases||general) parts.push('إجمالي المشتريات: '+fmtAmount(report.purchaseTotal)+'، المدفوع للتجار: '+fmtAmount(report.purchasePaid)+'.');
   if (profit||general) {
     if (brandMatches.length) parts.push('ربح براند محدد بعد المصاريف غير محسوب؛ المصاريف العامة غير موزعة حسب البراند.');
