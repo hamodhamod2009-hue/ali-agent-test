@@ -207,7 +207,7 @@ const brandMatches=report.stockByBrand.filter(b=>String(question).includes(Strin
   if (invoiceMatch && (sales||profit||/(فاتورة|invoice|order|اوردر)/.test(q))) {
     const row=(report.deliveredOrders||[]).find(r=>String(r.no)===invoiceMatch[1]);
     if (!row) return 'لا توجد فاتورة مبيعات مسلّمة بهذا الرقم ضمن الفترة المطلوبة.';
-    return 'الفاتورة '+row.no+': الكمية المسلّمة '+fmtAmount(row.filled)+'، إجمالي البيع '+fmtAmount(row.revenue)+'، التكلفة '+fmtAmount(row.totalCost)+'.';
+return 'الفاتورة '+row.no+': الكمية المسلمة '+fmtAmount(row.filled)+', إجمالي البيع '+fmtAmount(row.revenue)+', التكلفة '+fmtAmount(row.totalCost)+', الربح قبل المصاريف: '+(row.totalCost==null||!Number.isFinite(Number(row.totalCost))?'غير محدد':fmtAmount(row.revenue-row.totalCost))+'.';
   }
   if (debt&&(customers||!suppliers)) parts.push('ديون الزبائن: غير معلومة. النظام التجريبي لا يسجل تحصيلات الزبائن أو المبلغ المتبقي عليهم. نقص الكمية ليس ديناً.');
   if ((debt&&(suppliers||!customers)) || (general&&!customers)) {
