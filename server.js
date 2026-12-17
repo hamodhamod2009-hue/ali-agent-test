@@ -180,7 +180,7 @@ const now=new Date(new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',
 }
 function accountingAnswer(question, report, scope) {
   const q=normal(question), parts=[];
-  const debt=/(ديون|دين|مديون|مستحق|مطلوب|متبقي|باقي|يدين|debts?|owed|outstanding)/.test(q);
+const debt=/(ديون|دين|مديون|مستحق|يدين|debts?|owed|outstanding)/.test(q);
   const customers=/(زبون|زبائن|زباين|عميل|عملاء|customer)/.test(q);
   const suppliers=/(تاجر|تجار|مورد|مجهز|supplier|vendor)/.test(q);
   const sales=/(مبيعات|بيع|ايراد|sales|revenue)/.test(q);
