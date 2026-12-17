@@ -235,7 +235,7 @@ if (/(تكلف|كلف|cost)/i.test(q)||profit||general) parts.push('تكلفة �
   if (shortage) parts.push('كمية النقص غير المسلّمة: '+fmtAmount(report.shortageQty)+' حبة. ليست ديوناً مالية.');
   if ((stock||brandMatches.length&&!sales&&!profit&&!purchases&&!debt) && !shortage) {
     if (scope.from||scope.to) parts.push('المخزون المتاح يمثل الوضع الحالي فقط؛ لا يوجد سجل مخزون تاريخي.');
-    if (itemMatches.length) for (const i of itemMatches) parts.push(i.brand+' / '+i.item+': '+fmtAmount(i.qty)+' حبة');
+if (itemMatches.length) { const m=String(question).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).match(/(\d+)\s*(?:حبة|حبه|حبات|قطعة|قطعه|قطع|pcs)/i); for (const i of itemMatches) parts.push(i.brand+' / '+i.item+': '+(m&&itemMatches.length===1&&i.qty!=null&&i.qty!==''&&Number.isFinite(Number(i.qty))?'المطلوب: '+fmtAmount(Number(m[1]))+' حبة، المتوفر: '+fmtAmount(i.qty)+' حبة، الناقص: '+fmtAmount(Math.max(0,Number(m[1])-Number(i.qty)))+' حبة':fmtAmount(i.qty)+' حبة')); }
 else if (brandMatches.length) { if (/(كل|جميع|كافة|تفاصيل|قائمة|each|all|list)/i.test(question)) { for (const b of brandMatches) { parts.push('إجمالي مخزون '+b.brand+': '+fmtAmount(b.qty)+' حبة'); for (const i of b.items) parts.push(i.item+': '+fmtAmount(i.qty)+' حبة'); } } else if (/(?:آيتم|ايتم|item)\s+/i.test(question)) parts.push('لا يوجد آيتم مطابق للاسم المكتوب.'); else for (const b of brandMatches) parts.push('المخزون المتاح للبراند '+b.brand+': '+fmtAmount(b.qty)+' حبة'); }
 else if (/(براند|brand)/i.test(question) && !/(جميع|كل|all)/i.test(question)) parts.push('لا يوجد براند مطابق للاسم المكتوب.'); else parts.push('إجمالي المخزون المتاح حالياً: '+fmtAmount(report.stockTotal)+' حبة.');
   }
