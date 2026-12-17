@@ -184,7 +184,7 @@ function accountingAnswer(question, report, scope) {
   const customers=/(زبون|زبائن|زباين|عميل|عملاء|customer)/.test(q);
   const suppliers=/(تاجر|تجار|مورد|مجهز|supplier|vendor)/.test(q);
   const sales=/(مبيعات|بيع|ايراد|sales|revenue)/.test(q);
-  if (/(تحصيل|مقبوض|مستلم نقد|استلمت|قبضت|دخل الكاش|cash received|collections)/.test(q)&&!/(تاجر|مورد|supplier)/.test(q)) return 'التحصيل النقدي من الزبائن غير معلوم؛ لا توجد سجلات تحصيل زبائن في النظام التجريبي. إجمالي المبيعات المسجلة ليس مبلغاً نقدياً مستلماً.';
+if (/(تحصيل|مقبوض|مستلم|مستلمه|استلام|استلم|قبض|دخل الكاش|فلوس|cash received|collections|received)/i.test(q)&&!suppliers) return 'التحصيل من الزبائن غير معلوم: لا توجد سجلات تحصيل في النظام التجريبي، وإجمالي المبيعات لا يمثل الأموال المستلمة فعلياً.';
   const expenses=/(مصاريف|مصروف|نفقات|expenses)/.test(q);
   const profit=/(ربح|ارباح|profit)/.test(q);
   const purchases=/(مشتريات|شراء|purchases)/.test(q);
