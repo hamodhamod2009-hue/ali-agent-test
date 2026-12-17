@@ -166,7 +166,7 @@ const key=String(r.brand).trim();
     pendingCount:orders?.filter(r=>r?.status==='pending').length??null};
 }
 function questionScope(q) {
-  const dates=q.match(/\b\d{4}-\d{2}-\d{2}\b/g)||[];
+const dates=(q.match(/\b(?:\d{4}-\d{2}-\d{2}|\d{2}-\d{2}-\d{4})\b/g)||[]).map(s=>s.length===10&&s[2]==='-'?s.split('-').reverse().join('-'):s);
   const validDate=s=>{const d=new Date(s+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===s;};
   if (dates.length>2||dates.some(x=>!validDate(x))||(dates.length===2&&dates[0]>dates[1])) return {error:'حدد تاريخ بداية ونهاية صحيحين، مثلاً 2026-11-01 إلى 2026-11-30.'};
   if (dates.length===2) return {from:dates[0],to:dates[1]};
