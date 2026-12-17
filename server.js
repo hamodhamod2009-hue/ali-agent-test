@@ -172,7 +172,7 @@ const dates=(q.match(/\b(?:\d{4}-\d{2}-\d{2}|\d{2}-\d{2}-\d{4})\b/g)||[]).map(s=
   if (dates.length===2) return {from:dates[0],to:dates[1]};
   if (dates.length===1) {
     if (/(منذ|من\s|since|from)/.test(q)) return {from:dates[0]};
-    if (/(الي\s|لحد|حتي|until|to\s)/.test(q)) return {to:dates[0]};
+if (/(?:^|\s)(?:الى|إلى|لغاية|حتى|لحد|until|to)\s/.test(q)) return {to:dates[0]};
     return {from:dates[0],to:dates[0]};
   }
   if (/(اليوم|امس|البارح|الاسبوع|اسبوع|هذا الشهر|الشهر|شهر|السنة|سنه|اليومين|الفترة الاخيرة|اخر\s+\d|today|yesterday|week|month|year|\d{1,2}[\/-]\d{1,2})/.test(q)) return {error:'حتى أحسب الفترة المطلوبة بدقة، اكتب تاريخ البداية والنهاية بصيغة YYYY-MM-DD.'};
