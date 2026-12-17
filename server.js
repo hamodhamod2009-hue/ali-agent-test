@@ -175,7 +175,7 @@ const dates=(q.match(/\b(?:\d{4}-\d{2}-\d{2}|\d{2}-\d{2}-\d{4})\b/g)||[]).map(s=
 if (/(?:^|\s)(?:الى|إلى|لغاية|حتى|لحد|until|to)\s/.test(q)) return {to:dates[0]};
     return {from:dates[0],to:dates[0]};
   }
-  if (/(اليوم|امس|البارح|الاسبوع|اسبوع|هذا الشهر|الشهر|شهر|السنة|سنه|اليومين|الفترة الاخيرة|اخر\s+\d|today|yesterday|week|month|year|\d{1,2}[\/-]\d{1,2})/.test(q)) return {error:'حتى أحسب الفترة المطلوبة بدقة، اكتب تاريخ البداية والنهاية بصيغة YYYY-MM-DD.'};
+const now=new Date(new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())+'T00:00:00Z'),day=(n=0)=>new Date(now.getTime()+n*86400000).toISOString().slice(0,10),month=(n,d)=>new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+n,d)).toISOString().slice(0,10),w=(now.getUTCDay()+6)%7;if(/الاسبوع الماضي|الاسبوع السابق|last week/.test(q))return {from:day(-w-7),to:day(-w-1)};if(/هذا الاسبوع|الاسبوع الحالي|this week/.test(q))return {from:day(-w),to:day()};if(/الشهر الماضي|الشهر السابق|last month/.test(q))return {from:month(-1,1),to:month(0,0)};if(/هذا الشهر|الشهر الحالي|this month/.test(q))return {from:month(0,1),to:day()};if(/امس|أمس|البارحه|البارحة|yesterday/.test(q))return {from:day(-1),to:day(-1)};if(/اليوم|today/.test(q))return {from:day(),to:day()};if(/اسبوع|أسبوع|شهر|سنه|سنة|عام|الفترة|اخر|آخر|week|month|year|\d{1,2}[\/-]\d{1,2}/.test(q))return {error:'حتى احسب الفترة المطلوبة بدقة، اكتب تاريخ البداية والنهاية بصيغة YYYY-MM-DD.'};
   return {};
 }
 function accountingAnswer(question, report, scope) {
