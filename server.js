@@ -179,7 +179,7 @@ const now=new Date(new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Sydney',
   return {};
 }
 function accountingAnswer(question, report, scope) {
-  const q=normal(question), parts=[];
+const q=normal(question), parts=[]; if (/(براندات|brands|العلامات التجارية)/i.test(question)&&/(اسماء|أسماء|جميع|كل|اعرض|عرض|list|all)/i.test(question)) return Array.isArray(report.stockByBrand)?([...new Set(report.stockByBrand.map(b=>String(b.brand).trim()).filter(Boolean))].join('\n')||'لا توجد براندات مسجلة'):'بيانات المخزون غير متوفرة';
 const debt=/(ديون|دين|مديون|مستحق|يدين|debts?|owed|outstanding)/.test(q);
   const customers=/(زبون|زبائن|زباين|عميل|عملاء|customer)/.test(q);
   const suppliers=/(تاجر|تجار|مورد|مجهز|supplier|vendor)/.test(q);
