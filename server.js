@@ -33,7 +33,7 @@ async function initDB() {
   console.log('agent_data table ready');
 
 }
-function requireAgentKey(req,res,next){if(!AGENT_API_KEY||req.get('x-agent-key')!==AGENT_API_KEY)return res.status(401).json({error:'Unauthorized'});next();}
+const agentCrypto=require('crypto');function requireAgentKey(req,res,next){if(!AGENT_API_KEY)return res.status(401).json({error:'Unauthorized'});if(req.get('x-agent-key')===AGENT_API_KEY)return next();const token=(req.headers.cookie||'').match(/(?:^|;\s*)agent_session=([^;]+)/)?.[1]||'';const [expiry,sig]=token.split('.');const expected=agentCrypto.createHmac('sha256',AGENT_API_KEY).update('session:'+expiry).digest('hex');if(/^\d+$/.test(expiry||'')&&Number(expiry)>Date.now()&&/^[a-f0-9]{64}$/.test(sig||'')&&agentCrypto.timingSafeEqual(Buffer.from(sig),Buffer.from(expected))&&(['GET','HEAD'].includes(req.method)||req.get('origin')==='https://ali-agent-test-production.up.railway.app'))return next();return res.status(401).json({error:'Unauthorized'});}app.post('/api/session',(req,res)=>{if(!AGENT_API_KEY||req.get('x-agent-key')!==AGENT_API_KEY)return res.status(401).json({error:'Unauthorized'});const expiry=Date.now()+604800000;const sig=agentCrypto.createHmac('sha256',AGENT_API_KEY).update('session:'+expiry).digest('hex');res.cookie('agent_session',expiry+'.'+sig,{httpOnly:true,secure:true,sameSite:'strict',maxAge:604800000,path:'/api'});res.json({ok:true});});
 app.get('/api/health', async (req, res) => {
 
   try {
