@@ -11,7 +11,7 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL
 
 });
-async function readLiveStock(){const key=process.env.AGENT_READ_SECRET;if(!key)throw new Error('Read key missing');const r=await fetch('https://ali-cosmetics-production.up.railway.app/api/agent/stock',{method:'GET',headers:{'x-agent-read-secret':key},redirect:'error',signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Error('Stock read failed: '+r.status);const data=await r.json();if(!Array.isArray(data.stock))throw new Error('Invalid stock data');return data.stock;}
+async function readLiveStock(){try{const key=process.env.AGENT_READ_SECRET;if(!key)throw new Error('Read key missing');const r=await fetch('https://ali-cosmetics-production.up.railway.app/api/agent/stock',{method:'GET',headers:{'x-agent-read-secret':key},redirect:'error',signal:AbortSignal.timeout(15000)});console.log('[LIVE STOCK] HTTP status:',r.status);if(!r.ok)throw new Error('Stock read failed: '+r.status);const data=await r.json();if(!Array.isArray(data.stock))throw new Error('Invalid stock data');console.log('[LIVE STOCK] Products:',data.stock.length);return data.stock}catch(e){console.error('[LIVE STOCK ERROR]',e.name,e.cause?.code||'',e.message);throw e}}
 app.use(express.json({ limit: '10mb' }));
 const AGENT_API_KEY = process.env.AGENT_API_KEY;
 async function initDB() {
